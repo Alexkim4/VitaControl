@@ -1,22 +1,23 @@
-# VitaControl modded for 8bitdo pro3 - D mode
-Use bluetooth controllers on your Vita!
+# VitaControl (8BitDo Pro 3 Mod)
 
-### Overview
-VitaControl is a plugin that aims to support a wide variety of bluetooth controllers on the PlayStation Vita. It uses an
-object-oriented design, which makes it easy to add support for new controllers. VitaControl is based on
-[ds34vita](https://github.com/MERLev/ds34vita) by MERLev, which is based on [ds3vita](https://github.com/xerpi/ds3vita)
-and [ds4vita](https://github.com/xerpi/ds4vita) by xerpi.
+Use Bluetooth controllers on your PlayStation Vita!
 
-### Downloads
-The latest build of VitaControl is automatically provided via GitHub Actions, and can be downloaded from the
-[releases page](https://github.com/Hydr8gon/VitaControl/releases).
+> Forked from [Hydr8gon/VitaControl](https://github.com/Hydr8gon/VitaControl) with added support for the **8BitDo Pro 3** in D-input mode and multi-controller stability fixes.
 
-### Usage
-Place `vitacontrol.skprx` in the `ur0:tai/` directory on your Vita. Open `config.txt` in the same folder and add
-`ur0:tai/vitacontrol.skprx` under the `*KERNEL` header. Reboot the Vita and pair your controllers through the Settings
-app! If you have issues with a controller when it's first paired, it might work after another reboot.
+## What's Added in This Fork
 
-### Supported Controllers
+* **8BitDo Pro 3 Support (D-input Mode)**
+  * Parses Bluetooth HID input reports (`Report ID 0x04`) for **8BitDo Pro 3** (`VID 0x2DC8`, `PID 0x6009`) in **D-mode**, including analog stick deadzone filtering.
+  * Face buttons are mapped by **physical position** (`B` → `✕`, `A` → `○`, `Y` → `□`, `X` → `△`).
+  * Other 8BitDo controllers (`VID 0x2DC8`) sharing the same D-mode report `0x04` layout may also work.
+* **Multi-Controller Buffer Fix**
+  * Uses dedicated HID input buffers and `SceBtHidRequest` slots per controller port (up to 4 controllers), preventing simultaneous controllers (e.g. DualShock 4 + 8BitDo Pro 3) from overwriting each other's inputs.
+* **Diagnostic Logging**
+  * Logs Bluetooth connection events (`VID`, `PID`, assigned driver) to `ur0:data/vitacontrol_log.txt` (capped at 400 lines per boot) to assist with troubleshooting.
+
+## Supported Controllers
+
+* **8BitDo Pro 3 Controller (D-input mode)** *(added in this fork)*
 * Sony DualShock 3 Controller
 * Sony DualShock 4 Controller
 * Sony DualSense Controller
@@ -24,17 +25,54 @@ app! If you have issues with a controller when it's first paired, it might work 
 * Microsoft Xbox One Controller
 * Nintendo Switch Pro Controller
 
-### Contributing
-Pull requests are welcome for this project. I can add support for controllers that I have access to and am interested
-in, but anything else is up to the community. If you know your way around code and have a controller that you'd like to
-support, it shouldn't be too hard to add. You can check if projects such as
-[MissionControl](https://github.com/ndeadly/MissionControl) or [SDL](https://github.com/libsdl-org/SDL) have drivers for
-the controller that you can use as a reference.
+## Downloads
 
-### Building
-To build VitaControl, you need to install [Vita SDK](https://vitasdk.org). With that set up, run
-`mkdir -p build && cd build && cmake .. && make -j$(nproc)` in the project root directory to start building.
+Automated builds (`vitacontrol.skprx`) are generated via GitHub Actions on every push:
+* Download the **`vitacontrol`** artifact from the latest successful run on the [GitHub Actions page](https://github.com/Alexkim4/VitaControl/actions) (or check [Releases](https://github.com/Alexkim4/VitaControl/releases) if available).
 
-### Other Links
-* [Hydra's Lair](https://hydr8gon.github.io) - Blog where I may or may not write about things
-* [Discord Server](https://discord.gg/JbNz7y4) - A place to chat about my projects and stuff
+## Usage
+
+1. Copy `vitacontrol.skprx` to `ur0:tai/` on your PS Vita.
+2. Add `ur0:tai/vitacontrol.skprx` under the `*KERNEL` section in `ur0:tai/config.txt`:
+   ```ini
+   *KERNEL
+   ur0:tai/vitacontrol.skprx
+   ```
+3. Reboot your PS Vita.
+4. *(For 8BitDo Pro 3)* Set the mode switch on the controller to **`D`** (D-input), enter pairing mode, and pair it via **Settings → Devices → Bluetooth Devices**.
+   * If a controller doesn't respond right after initial pairing, reboot the Vita once more.
+
+### 8BitDo Pro 3 Button Mapping
+
+| 8BitDo Pro 3 (D-mode) | PS Vita |
+| :--- | :--- |
+| `B` (South) | Cross (`✕`) |
+| `A` (East) | Circle (`○`) |
+| `Y` (West) | Square (`□`) |
+| `X` (North) | Triangle (`△`) |
+| D-Pad / Left & Right Sticks | D-Pad / Left & Right Sticks |
+| `L1` / `R1` | `L1` / `R1` |
+| `L2` / `R2` | `L2` / `R2` (`L` / `R` Trigger) |
+| `L3` / `R3` | `L3` / `R3` |
+| `Select` (`-`) / `Start` (`+`) | `Select` / `Start` |
+| `Home` | `PS` Button |
+
+## Building
+
+### With VitaSDK Installed Locally
+Install [VitaSDK](https://vitasdk.org), then run:
+```bash
+mkdir -p build && cd build && cmake .. && make -j$(nproc)
+```
+
+### With Docker
+```bash
+docker run --rm -v "$PWD:/work" -w /work vitasdk/vitasdk:latest \
+  bash -c "cmake -B build -S . && cmake --build build -j\$(nproc)"
+```
+
+## Credits
+
+* [Hydr8gon/VitaControl](https://github.com/Hydr8gon/VitaControl) — Original VitaControl project by Hydr8gon
+* [MERLev/ds34vita](https://github.com/MERLev/ds34vita) — Base plugin by MERLev
+* [xerpi/ds3vita](https://github.com/xerpi/ds3vita) & [xerpi/ds4vita](https://github.com/xerpi/ds4vita) — Original DualShock 3/4 Vita plugins by xerpi
